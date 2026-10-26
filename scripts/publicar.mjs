@@ -17,7 +17,9 @@ const vercel = (args) =>
     stdio: ['ignore', 'pipe', 'inherit'],
   }).trim();
 
-const url = vercel(['deploy', '--prod', '--yes']).split(/\s+/).filter((l) => l.startsWith('https://')).pop();
+const saida = vercel(['deploy', '--prod', '--yes']);
+const url = (saida.match(/https:\/\/[a-z0-9-]+-[a-z0-9]+-[a-z0-9-]+\.vercel\.app/gi) || [])
+  .find((u) => !u.endsWith(`//${DOMINIO}`) && !u.includes('nyx-tech-henna'));
 if (!url) throw new Error('A Vercel não devolveu a URL do deploy.');
 console.log(`Deploy: ${url}`);
 
