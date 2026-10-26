@@ -1,17 +1,21 @@
 {
   "name": "nyx-tech-landing",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "Landing comercial Nyx Tech — sites e landing pages (Google Sheets como CMS + Vercel)",
+  "description": "Landing comercial da Nyx Tech — sites e landing pages sob medida",
   "type": "module",
   "scripts": {
-    "sheets": "node scripts/gerar-apps-script.mjs",
-    "site": "node scripts/gerar-apps-script.mjs && node scripts/gerar-site.mjs",
-    "test": "node scripts/testar-planilha.mjs",
+    "imagens": "node scripts/imagens.mjs",
+    "build": "node scripts/build.mjs",
+    "test": "node scripts/testar.mjs",
+    "test:online": "node scripts/testar.mjs --online",
     "servir": "node scripts/servir.mjs",
-    "deploy": "npm run site && npm test && npx --yes vercel@latest deploy --prod --yes --cwd dist/nyx-tech"
+    "deploy": "npm run imagens && npm run build && npm test && node scripts/publicar.mjs"
   },
   "engines": {
     "node": ">=22"
+  },
+  "devDependencies": {
+    "sharp": "^0.34.5"
   }
 }

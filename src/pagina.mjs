@@ -1,0 +1,349 @@
+/**
+ * Monta o HTML completo da landing a partir de src/dados.mjs.
+ */
+
+import {
+  site,
+  contatos,
+  mensagens,
+  categorias,
+  projetos,
+  vitrine,
+  servicos,
+  processo,
+  padrao,
+} from './dados.mjs';
+
+const esc = (s) =>
+  String(s ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+
+const whats = (numero, mensagem) => `https://wa.me/${numero}?text=${encodeURIComponent(mensagem)}`;
+const dominio = (url) => new URL(url).hostname.replace(/^www\./, '');
+const porId = Object.fromEntries(projetos.map((p) => [p.id, p]));
+const nomeCategoria = Object.fromEntries(categorias.map((c) => [c.id, c.nome]));
+const dois = (n) => String(n).padStart(2, '0');
+
+const ICONE_WHATS =
+  '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2c0 1.3.9 2.5 1.1 2.7.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.7-.3z"/></svg>';
+const SETA = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M7 17 17 7M8 7h9v9"/></svg>';
+
+const marca = (classe = '') => `
+  <span class="marca ${classe}">
+    <img class="marca__lua" src="/img/lua.png" alt="" width="41" height="40">
+    <img class="marca__nome" src="/img/nyxtech.png" alt="Nyx Tech" width="139" height="16">
+  </span>`;
+
+const janela = (url, conteudo, classe = '') => `
+  <div class="janela ${classe}">
+    <div class="janela__barra" aria-hidden="true">
+      <span class="janela__luzes"><i></i><i></i><i></i></span>
+      <span class="janela__url">${esc(url)}</span>
+    </div>
+    <div class="janela__tela">${conteudo}</div>
+  </div>`;
+
+function cabecalho() {
+  return `
+<header class="topo" id="topo">
+  <div class="topo__in">
+    <a class="topo__marca" href="#inicio" aria-label="Nyx Tech — início">${marca()}</a>
+    <nav class="topo__nav" aria-label="Seções">
+      <a href="#projetos">Projetos</a>
+      <a href="#servicos">Serviços</a>
+      <a href="#processo">Processo</a>
+      <a href="#contato">Contato</a>
+    </nav>
+    <a class="btn btn--claro btn--p topo__cta" href="${esc(whats(contatos[0].numero, mensagens.orcamento))}" target="_blank" rel="noopener">Orçamento</a>
+  </div>
+</header>`;
+}
+
+function hero() {
+  const slides = vitrine.map((id, i) => porId[id]);
+  const telas = slides
+    .map(
+      (p, i) => `<img class="slide${i === 0 ? ' slide--ativo' : ''}" src="/img/projetos/${p.id}.webp" alt="Site ${esc(p.nome)}" width="1200" height="750"${i === 0 ? ' fetchpriority="high"' : ' loading="lazy"'} data-url="${esc(dominio(p.url))}">`,
+    )
+    .join('');
+  const celulares = slides
+    .map(
+      (p, i) => `<img class="slide${i === 0 ? ' slide--ativo' : ''}" src="/img/projetos/${p.id}-m.webp" alt="" width="390" height="844" loading="${i === 0 ? 'eager' : 'lazy'}">`,
+    )
+    .join('');
+  const total = projetos.length;
+  const segmentos = new Set(projetos.map((p) => p.categoria)).size;
+
+  return `
+<section class="hero" id="inicio">
+  <div class="hero__fundo" aria-hidden="true"></div>
+  <div class="hero__in">
+    <div class="hero__texto">
+      <p class="rotulo">Desenvolvimento web sob medida</p>
+      <h1 class="hero__titulo">Sites que trabalham pelo seu negócio.</h1>
+      <p class="hero__apoio">A Nyx Tech projeta, desenvolve e publica sites e landing pages para empresas — com a identidade de cada marca e o contato a um toque no WhatsApp.</p>
+      <div class="acoes">
+        <a class="btn btn--claro" href="${esc(whats(contatos[0].numero, mensagens.orcamento))}" target="_blank" rel="noopener">${ICONE_WHATS}<span>Solicitar orçamento</span></a>
+        <a class="btn btn--linha" href="#projetos">Ver projetos</a>
+      </div>
+      <dl class="hero__dados">
+        <div><dt>${dois(total)}</dt><dd>sites publicados</dd></div>
+        <div><dt>${dois(segmentos)}</dt><dd>segmentos atendidos</dd></div>
+      </dl>
+    </div>
+    <div class="hero__vitrine" aria-label="Projetos publicados pela Nyx Tech">
+      ${janela(dominio(slides[0].url), telas, 'hero__janela')}
+      <div class="celular" aria-hidden="true"><div class="celular__tela">${celulares}</div></div>
+    </div>
+  </div>
+</section>`;
+}
+
+function faixa() {
+  const itens = ['Landing pages', 'Sites institucionais', 'Catálogos digitais', 'Páginas profissionais', 'Layout responsivo', 'WhatsApp integrado'];
+  const linha = itens.map((t) => `<li>${esc(t)}</li>`).join('');
+  return `
+<div class="faixa" aria-hidden="true">
+  <ul class="faixa__trilho">${linha}${linha}</ul>
+</div>`;
+}
+
+function secaoProjetos() {
+  const usadas = categorias.filter((c) => projetos.some((p) => p.categoria === c.id));
+  const filtros = [
+    `<button class="filtro" type="button" data-filtro="todos" aria-pressed="true">Todos <span>${dois(projetos.length)}</span></button>`,
+    ...usadas.map((c) => {
+      const n = projetos.filter((p) => p.categoria === c.id).length;
+      return `<button class="filtro" type="button" data-filtro="${c.id}" aria-pressed="false">${esc(c.nome)} <span>${dois(n)}</span></button>`;
+    }),
+  ].join('');
+
+  const cartoes = projetos
+    .map(
+      (p, i) => `
+    <li class="projeto revelar${i < 4 ? ' projeto--largo' : ''}" data-categoria="${p.categoria}">
+      <a class="projeto__link" href="${esc(p.url)}" target="_blank" rel="noopener" aria-label="Visitar o site ${esc(p.nome)} (abre em nova aba)">
+        ${janela(dominio(p.url), `<img src="/img/projetos/${p.id}.webp" alt="Página inicial do site ${esc(p.nome)}" width="1200" height="750" loading="lazy">`)}
+        <div class="projeto__info">
+          <div>
+            <p class="projeto__meta"><span>${dois(i + 1)}</span>${esc(p.tipo)}</p>
+            <h3 class="projeto__nome">${esc(p.nome)}</h3>
+            <p class="projeto__seg">${esc(p.segmento)}</p>
+            <p class="projeto__desc">${esc(p.descricao)}</p>
+          </div>
+          <span class="projeto__ir">Visitar ${SETA}</span>
+        </div>
+      </a>
+    </li>`,
+    )
+    .join('');
+
+  return `
+<section class="secao" id="projetos">
+  <div class="secao__in">
+    <header class="cabeca revelar">
+      <p class="rotulo">Portfólio</p>
+      <h2 class="cabeca__titulo">Projetos no ar.</h2>
+      <p class="cabeca__texto">Sites reais, publicados e acessíveis. Abra qualquer um e navegue.</p>
+    </header>
+    <div class="filtros" role="group" aria-label="Filtrar projetos por segmento">${filtros}</div>
+    <ul class="projetos">${cartoes}</ul>
+    <div class="projetos__fim revelar">
+      <p>Quer o seu negócio nesta lista?</p>
+      <a class="btn btn--claro" href="${esc(whats(contatos[0].numero, mensagens.portfolio))}" target="_blank" rel="noopener">${ICONE_WHATS}<span>Conversar sobre o meu site</span></a>
+    </div>
+  </div>
+</section>`;
+}
+
+function secaoServicos() {
+  const linhas = servicos
+    .map(
+      (s, i) => `
+    <li class="servico revelar">
+      <span class="servico__n">${dois(i + 1)}</span>
+      <h3 class="servico__nome">${esc(s.nome)}</h3>
+      <p class="servico__texto">${esc(s.texto)}</p>
+      <p class="servico__ex">Ex.: ${s.exemplos.map((id) => `<a href="${esc(porId[id].url)}" target="_blank" rel="noopener">${esc(porId[id].nome)}</a>`).join(', ')}</p>
+    </li>`,
+    )
+    .join('');
+  return `
+<section class="secao secao--borda" id="servicos">
+  <div class="secao__in">
+    <header class="cabeca revelar">
+      <p class="rotulo">Serviços</p>
+      <h2 class="cabeca__titulo">O que desenvolvemos.</h2>
+    </header>
+    <ol class="servicos">${linhas}</ol>
+  </div>
+</section>`;
+}
+
+function secaoProcesso() {
+  const etapas = processo
+    .map(
+      (e, i) => `
+    <li class="etapa revelar" style="--i:${i}">
+      <span class="etapa__n">${dois(i + 1)}</span>
+      <h3 class="etapa__titulo">${esc(e.titulo)}</h3>
+      <p>${esc(e.texto)}</p>
+    </li>`,
+    )
+    .join('');
+  return `
+<section class="secao secao--borda" id="processo">
+  <div class="secao__in">
+    <header class="cabeca revelar">
+      <p class="rotulo">Processo</p>
+      <h2 class="cabeca__titulo">Da conversa ao site no ar.</h2>
+    </header>
+    <ol class="etapas">${etapas}</ol>
+  </div>
+</section>`;
+}
+
+function secaoPadrao() {
+  const itens = padrao
+    .map(
+      (p) => `
+    <li class="padrao__item revelar">
+      <h3>${esc(p.titulo)}</h3>
+      <p>${esc(p.texto)}</p>
+    </li>`,
+    )
+    .join('');
+  return `
+<section class="secao secao--borda" id="padrao">
+  <div class="secao__in padrao">
+    <header class="cabeca revelar">
+      <p class="rotulo">Padrão de entrega</p>
+      <h2 class="cabeca__titulo">O que todo projeto leva.</h2>
+      <p class="cabeca__texto">Os mesmos cuidados aparecem em cada site do portfólio.</p>
+    </header>
+    <ul class="padrao__lista">${itens}</ul>
+  </div>
+</section>`;
+}
+
+function secaoContato() {
+  const cartoes = contatos
+    .map(
+      (c) => `
+      <a class="contato revelar" href="${esc(whats(c.numero, mensagens.orcamento))}" target="_blank" rel="noopener">
+        <span class="contato__rotulo">${ICONE_WHATS}${esc(c.rotulo)} · WhatsApp</span>
+        <span class="contato__numero">${esc(c.telefone)}</span>
+        <span class="contato__ir">Iniciar conversa ${SETA}</span>
+      </a>`,
+    )
+    .join('');
+  return `
+<section class="secao contato-secao" id="contato">
+  <div class="contato-secao__brilho" aria-hidden="true"></div>
+  <div class="secao__in">
+    <header class="cabeca cabeca--centro revelar">
+      <img class="contato-secao__lua" src="/img/lua.png" alt="" width="82" height="80" loading="lazy">
+      <p class="rotulo">Contato</p>
+      <h2 class="cabeca__titulo">Vamos construir o seu site.</h2>
+      <p class="cabeca__texto">Conte o que o seu negócio faz e o que a página precisa resolver. A conversa e o orçamento são pelo WhatsApp.</p>
+    </header>
+    <div class="contatos">${cartoes}</div>
+  </div>
+</section>`;
+}
+
+function rodape() {
+  const ano = new Date().getFullYear();
+  return `
+<footer class="rodape">
+  <div class="rodape__in">
+    <div class="rodape__marca">
+      <img src="/img/logo.png" alt="Nyx Tech Technology" width="156" height="113" loading="lazy">
+    </div>
+    <nav class="rodape__col" aria-label="Navegação do rodapé">
+      <p class="rodape__tit">Navegação</p>
+      <a href="#projetos">Projetos</a>
+      <a href="#servicos">Serviços</a>
+      <a href="#processo">Processo</a>
+      <a href="#contato">Contato</a>
+    </nav>
+    <div class="rodape__col">
+      <p class="rodape__tit">WhatsApp</p>
+      ${contatos.map((c) => `<a href="${esc(whats(c.numero, mensagens.orcamento))}" target="_blank" rel="noopener">${esc(c.telefone)}</a>`).join('')}
+    </div>
+  </div>
+  <div class="rodape__base">
+    <p>© ${ano} Nyx Tech. Todos os direitos reservados.</p>
+    <a href="#inicio">Voltar ao topo ↑</a>
+  </div>
+</footer>`;
+}
+
+function dadosEstruturados() {
+  const json = {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: 'Nyx Tech',
+    url: site.url,
+    logo: `${site.url}/img/icon-512.png`,
+    description: site.descricao,
+    contactPoint: contatos.map((c) => ({
+      '@type': 'ContactPoint',
+      telephone: `+${c.numero}`,
+      contactType: 'sales',
+      availableLanguage: 'Portuguese',
+    })),
+  };
+  return JSON.stringify(json).replace(/</g, '\\u003c');
+}
+
+export function montarPagina({ versao }) {
+  return `<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>${esc(site.titulo)}</title>
+<meta name="description" content="${esc(site.descricao)}">
+<link rel="canonical" href="${site.url}/">
+<meta name="theme-color" content="#05060b">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Nyx Tech">
+<meta property="og:url" content="${site.url}/">
+<meta property="og:title" content="${esc(site.titulo)}">
+<meta property="og:description" content="${esc(site.descricao)}">
+<meta property="og:image" content="${site.url}/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/styles.css?v=${versao}">
+<script>document.documentElement.classList.add('js')</script>
+<script type="application/ld+json">${dadosEstruturados()}</script>
+</head>
+<body>
+<a class="pular" href="#projetos">Pular para os projetos</a>
+${cabecalho()}
+<main>
+${hero()}
+${faixa()}
+${secaoProjetos()}
+${secaoServicos()}
+${secaoProcesso()}
+${secaoPadrao()}
+${secaoContato()}
+</main>
+${rodape()}
+<script src="/main.js?v=${versao}" defer></script>
+</body>
+</html>
+`;
+}
