@@ -3,3 +3,9 @@ dist/*
 !dist/.gitkeep
 .vercel
 assets/sources/
+
+# env
+.env
+.env.*
+!.env.example
+
