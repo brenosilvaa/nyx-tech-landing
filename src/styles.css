@@ -460,6 +460,77 @@ html.js .topo:not(.topo--solido) { background: transparent; border-bottom-color:
 }
 .rodape__base a:hover { color: #ffffff; }
 
+/* ---------- Preço ---------- */
+
+.preco { white-space: nowrap; }
+.padrao .cabeca .acoes { margin-top: 8px; }
+
+/* ---------- Quem somos ---------- */
+
+.sobre__texto { display: grid; gap: 20px; max-width: 60ch; font-size: 18px; color: var(--suave); }
+.sobre__texto p:first-child { color: var(--texto); }
+.sobre__assinatura {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 12px;
+  padding-top: 24px;
+  border-top: 1px solid var(--linha);
+  font: 400 14px/1.4 var(--f-mono);
+  letter-spacing: 0.06em;
+  color: var(--texto);
+}
+.sobre__assinatura img { width: 28px; }
+
+/* ---------- Depoimentos ---------- */
+
+.depoimentos { display: grid; gap: 16px; }
+.depoimento { display: grid; gap: 20px; align-content: space-between; padding: 28px; border: 1px solid var(--linha); border-radius: var(--raio); background: rgba(255, 255, 255, 0.02); }
+.depoimento blockquote { margin: 0; font-size: 17px; }
+.depoimento__autor { display: grid; gap: 2px; font-weight: 500; }
+.depoimento__autor span { font: 400 12px/1.4 var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--fraco); }
+
+/* ---------- Dúvidas ---------- */
+
+.perguntas { border-top: 1px solid var(--linha); }
+.pergunta { border-bottom: 1px solid var(--linha); }
+.pergunta summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  min-height: 48px;
+  padding: 20px 0;
+  font-weight: 500;
+  font-size: 18px;
+  letter-spacing: -0.015em;
+  cursor: pointer;
+  list-style: none;
+}
+.pergunta summary::-webkit-details-marker { display: none; }
+.pergunta summary:hover { color: #ffffff; }
+.pergunta__mais { position: relative; flex: none; width: 14px; height: 14px; }
+.pergunta__mais::before, .pergunta__mais::after {
+  content: "";
+  position: absolute;
+  inset: 6px 0 auto;
+  height: 1.5px;
+  background: var(--suave);
+  transition: transform 0.25s ease;
+}
+.pergunta__mais::after { transform: rotate(90deg); }
+.pergunta[open] .pergunta__mais::after { transform: rotate(0deg); }
+.pergunta p { padding: 0 32px 22px 0; color: var(--suave); font-size: 15px; max-width: 62ch; }
+
+@media (min-width: 720px) {
+  .depoimentos { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 1024px) {
+  .sobre { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 80px; align-items: start; }
+  .sobre .cabeca { margin-bottom: 0; }
+  .depoimentos { grid-template-columns: repeat(3, 1fr); }
+}
+
 /* ---------- Revelação ---------- */
 
 html.js .revelar { opacity: 0; transform: translateY(18px); transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); }
@@ -470,7 +541,7 @@ html.js .revelar.visivel { opacity: 1; transform: none; }
   .faixa__trilho { animation: none; }
   html.js .revelar { opacity: 1; transform: none; transition: none; }
   .hero__janela .slide, .celular .slide { transition: none; }
-  .projeto .janela, .projeto .janela__tela img, .contato { transition: none; }
+  .projeto .janela, .projeto .janela__tela img, .contato, .pergunta__mais::after { transition: none; }
 }
 
 /* ---------- Tablet ---------- */

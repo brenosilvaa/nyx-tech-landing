@@ -12,6 +12,10 @@ import {
   servicos,
   processo,
   padrao,
+  sobre,
+  preco,
+  depoimentos,
+  faq,
 } from './dados.mjs';
 
 const esc = (s) =>
@@ -54,7 +58,9 @@ function cabecalho() {
     <nav class="topo__nav" aria-label="Seções">
       <a href="#projetos">Projetos</a>
       <a href="#servicos">Serviços</a>
-      <a href="#processo">Processo</a>
+      <a href="#sobre">Quem somos</a>
+      <a href="#preco">Preço</a>
+      <a href="#faq">Dúvidas</a>
       <a href="#contato">Contato</a>
     </nav>
     <a class="btn btn--claro btn--p topo__cta" href="${esc(whats(contatos[0].numero, mensagens.orcamento))}" target="_blank" rel="noopener">Orçamento</a>
@@ -75,7 +81,6 @@ function hero() {
     )
     .join('');
   const total = projetos.length;
-  const segmentos = new Set(projetos.map((p) => p.categoria)).size;
 
   return `
 <section class="hero" id="inicio">
@@ -91,7 +96,7 @@ function hero() {
       </div>
       <dl class="hero__dados">
         <div><dt>${dois(total)}</dt><dd>sites publicados</dd></div>
-        <div><dt>${dois(segmentos)}</dt><dd>segmentos atendidos</dd></div>
+        <div><dt>${esc(preco.aPartirDe)}</dt><dd>a partir de</dd></div>
       </dl>
     </div>
     <div class="hero__vitrine" aria-label="Projetos publicados pela Nyx Tech">
@@ -217,14 +222,80 @@ function secaoPadrao() {
     )
     .join('');
   return `
-<section class="secao secao--borda" id="padrao">
+<section class="secao secao--borda" id="preco">
   <div class="secao__in padrao">
     <header class="cabeca revelar">
-      <p class="rotulo">Padrão de entrega</p>
-      <h2 class="cabeca__titulo">O que todo projeto leva.</h2>
-      <p class="cabeca__texto">Os mesmos cuidados aparecem em cada site do portfólio.</p>
+      <p class="rotulo">Investimento</p>
+      <h2 class="cabeca__titulo">Sites a partir de <span class="preco">${esc(preco.aPartirDe)}</span>.</h2>
+      <p class="cabeca__texto">${esc(preco.texto)} Todo projeto leva:</p>
+      <div class="acoes">
+        <a class="btn btn--claro" href="${esc(whats(contatos[0].numero, mensagens.orcamento))}" target="_blank" rel="noopener">${ICONE_WHATS}<span>Pedir meu orçamento</span></a>
+      </div>
     </header>
     <ul class="padrao__lista">${itens}</ul>
+  </div>
+</section>`;
+}
+
+function secaoSobre() {
+  const textos = sobre.paragrafos.map((t) => `<p>${esc(t)}</p>`).join('');
+  return `
+<section class="secao secao--borda" id="sobre">
+  <div class="secao__in sobre">
+    <header class="cabeca revelar">
+      <p class="rotulo">Quem somos</p>
+      <h2 class="cabeca__titulo">${esc(sobre.titulo)}</h2>
+    </header>
+    <div class="sobre__texto revelar">
+      ${textos}
+      <p class="sobre__assinatura"><img src="/img/lua.png" alt="" width="41" height="40" loading="lazy">${esc(sobre.assinatura)}</p>
+    </div>
+  </div>
+</section>`;
+}
+
+function secaoDepoimentos() {
+  if (!depoimentos.length) return '';
+  const itens = depoimentos
+    .map(
+      (d) => `
+    <li class="depoimento revelar">
+      <blockquote><p>“${esc(d.texto)}”</p></blockquote>
+      <p class="depoimento__autor">${esc(d.nome)}<span>${esc(d.empresa)}</span></p>
+    </li>`,
+    )
+    .join('');
+  return `
+<section class="secao secao--borda" id="depoimentos">
+  <div class="secao__in">
+    <header class="cabeca revelar">
+      <p class="rotulo">Depoimentos</p>
+      <h2 class="cabeca__titulo">Quem já tem site com a gente.</h2>
+    </header>
+    <ul class="depoimentos">${itens}</ul>
+  </div>
+</section>`;
+}
+
+function secaoFaq() {
+  const itens = faq
+    .map(
+      (f) => `
+    <details class="pergunta revelar">
+      <summary>${esc(f.pergunta)}<span class="pergunta__mais" aria-hidden="true"></span></summary>
+      <p>${esc(f.resposta)}</p>
+    </details>`,
+    )
+    .join('');
+  return `
+<section class="secao secao--borda" id="faq">
+  <div class="secao__in padrao">
+    <header class="cabeca revelar">
+      <p class="rotulo">Dúvidas frequentes</p>
+      <h2 class="cabeca__titulo">Antes de chamar no WhatsApp.</h2>
+      <p class="cabeca__texto">Ficou alguma dúvida? Pergunte direto na conversa.</p>
+    </header>
+    <div class="perguntas">${itens}</div>
   </div>
 </section>`;
 }
@@ -261,13 +332,15 @@ function rodape() {
 <footer class="rodape">
   <div class="rodape__in">
     <div class="rodape__marca">
-      <img src="/img/logo.png" alt="Nyx Tech Technology" width="156" height="113" loading="lazy">
+      <img src="/img/logo.png" alt="Nyx Tech" width="156" height="113" loading="lazy">
     </div>
     <nav class="rodape__col" aria-label="Navegação do rodapé">
       <p class="rodape__tit">Navegação</p>
       <a href="#projetos">Projetos</a>
       <a href="#servicos">Serviços</a>
-      <a href="#processo">Processo</a>
+      <a href="#sobre">Quem somos</a>
+      <a href="#preco">Preço</a>
+      <a href="#faq">Dúvidas</a>
       <a href="#contato">Contato</a>
     </nav>
     <div class="rodape__col">
@@ -297,7 +370,16 @@ function dadosEstruturados() {
       availableLanguage: 'Portuguese',
     })),
   };
-  return JSON.stringify(json).replace(/</g, '\\u003c');
+  const perguntas = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map((f) => ({
+      '@type': 'Question',
+      name: f.pergunta,
+      acceptedAnswer: { '@type': 'Answer', text: f.resposta },
+    })),
+  };
+  return JSON.stringify([json, perguntas]).replace(/</g, '\\u003c');
 }
 
 export function montarPagina({ versao }) {
@@ -337,8 +419,11 @@ ${hero()}
 ${faixa()}
 ${secaoProjetos()}
 ${secaoServicos()}
+${secaoSobre()}
 ${secaoProcesso()}
 ${secaoPadrao()}
+${secaoDepoimentos()}
+${secaoFaq()}
 ${secaoContato()}
 </main>
 ${rodape()}

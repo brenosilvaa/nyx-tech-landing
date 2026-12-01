@@ -194,3 +194,49 @@ export const padrao = [
   { titulo: 'Pronto para compartilhar', texto: 'Título, descrição e imagem de prévia configurados para busca e redes.' },
   { titulo: 'Publicado e testado', texto: 'Entrega com o endereço no ar e cada link verificado.' },
 ];
+
+/** Quem somos — texto do post de apresentação no Instagram. */
+export const sobre = {
+  titulo: 'Tudo começou com dois amigos apaixonados por tecnologia.',
+  paragrafos: [
+    'Unidos pela criatividade e pela vontade de transformar ideias em experiências digitais, nasceu a Nyx Tech: uma empresa que une design, programação e inovação para dar vida a projetos únicos.',
+    'Somos especialistas em web design e em desenvolvimento front-end e back-end, criando sites e interfaces que conectam marcas e pessoas.',
+    'Aqui, cada linha de código e cada detalhe visual têm um propósito: construir presença digital com identidade e performance.',
+  ],
+  assinatura: 'Transformamos ideias em sites incríveis.',
+};
+
+/** Preço de entrada exibido no hero e na seção de investimento. */
+export const preco = {
+  aPartirDe: 'R$ 300',
+  texto: 'O valor final depende do tipo de site, da quantidade de seções e dos recursos que ele precisa ter. O orçamento sai depois de uma conversa rápida pelo WhatsApp.',
+};
+
+/**
+ * Depoimentos de clientes. A seção só aparece quando houver ao menos um.
+ * Formato: { nome: 'Fulano', empresa: 'Brutus Barbearia', texto: '...', projeto: 'brutus' }
+ */
+export const depoimentos = [];
+
+export const faq = [
+  {
+    pergunta: 'Quanto custa um site?',
+    resposta: 'Os projetos começam em R$ 300. O valor final depende do tipo de site, da quantidade de seções e dos recursos — você recebe o orçamento pelo WhatsApp depois de contar o que precisa.',
+  },
+  {
+    pergunta: 'Preciso ter textos e fotos prontos?',
+    resposta: 'Não precisa ter tudo pronto. Na conversa inicial entendemos o negócio e montamos o conteúdo junto com você, a partir da sua marca e das fotos que você já tem.',
+  },
+  {
+    pergunta: 'O site funciona bem no celular?',
+    resposta: 'Sim. Todo layout é pensado primeiro para o celular, que é onde a maioria dos clientes chega, e é testado em celular e computador antes da entrega.',
+  },
+  {
+    pergunta: 'Posso usar um domínio próprio, como .com.br?',
+    resposta: 'Sim. O site pode ser publicado no seu domínio — como o brutusbarbeariarp.com.br — ou em um endereço gratuito enquanto você ainda não tiver um.',
+  },
+  {
+    pergunta: 'Como meus clientes vão entrar em contato?',
+    resposta: 'Pelo WhatsApp. O site tem botões que abrem a conversa com uma mensagem pronta, então o cliente chega até você com um toque.',
+  },
+];
