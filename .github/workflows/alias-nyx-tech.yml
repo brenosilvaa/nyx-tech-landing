@@ -1,0 +1,28 @@
+# Mantém https://nyx-tech.vercel.app apontando para o deploy de Production mais recente.
+# A Vercel não permite cadastrar esse endereço como domínio do projeto, então,
+# a cada deploy de Production concluído, esta Action refaz o alias.
+# Requer o secret VERCEL_TOKEN (Settings > Secrets and variables > Actions).
+name: Alias nyx-tech.vercel.app
+
+on:
+  deployment_status:
+
+jobs:
+  alias:
+    if: >-
+      github.event.deployment_status.state == 'success' &&
+      github.event.deployment.environment == 'Production'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Apontar nyx-tech.vercel.app para o novo deploy
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          DEPLOY_URL: ${{ github.event.deployment_status.environment_url || github.event.deployment_status.target_url }}
+        run: |
+          if [ -z "$VERCEL_TOKEN" ]; then
+            echo "::warning::Secret VERCEL_TOKEN não configurado; alias não atualizado."
+            exit 0
+          fi
+          DEPLOY_URL="${DEPLOY_URL#https://}"
+          npx --yes vercel@latest alias set "$DEPLOY_URL" nyx-tech.vercel.app \
+            --token "$VERCEL_TOKEN" --scope brenomarques19176-9282
