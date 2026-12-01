@@ -10,8 +10,11 @@ const raiz = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = join(raiz, 'site');
 const DOMINIO = 'nyx-tech.vercel.app';
 
+// No GitHub Actions o login vem do secret VERCEL_TOKEN; na máquina local, do `vercel login`.
+const token = process.env.VERCEL_TOKEN ? ['--token', process.env.VERCEL_TOKEN] : [];
+
 const vercel = (args) =>
-  execFileSync('npx', ['--yes', 'vercel@latest', ...args, '--cwd', SITE], {
+  execFileSync('npx', ['--yes', 'vercel@latest', ...args, ...token, '--cwd', SITE], {
     encoding: 'utf8',
     shell: process.platform === 'win32',
     stdio: ['ignore', 'pipe', 'inherit'],
