@@ -8,7 +8,7 @@
 
 export const site = {
   url: 'https://nyx-tech.vercel.app',
-  titulo: 'Nyx Tech — Sites e landing pages sob medida',
+  titulo: 'Nyx Tech | Sites e landing pages sob medida',
   descricao:
     'A Nyx Tech projeta, desenvolve e publica sites e landing pages sob medida para empresas, com layout responsivo e contato direto pelo WhatsApp.',
 };
@@ -221,7 +221,7 @@ export const depoimentos = [];
 export const faq = [
   {
     pergunta: 'Quanto custa um site?',
-    resposta: 'Os projetos começam em R$ 300. O valor final depende do tipo de site, da quantidade de seções e dos recursos — você recebe o orçamento pelo WhatsApp depois de contar o que precisa.',
+    resposta: 'Os projetos começam em R$ 300. O valor final depende do tipo de site, da quantidade de seções e dos recursos. Você recebe o orçamento pelo WhatsApp depois de contar o que precisa.',
   },
   {
     pergunta: 'Preciso ter textos e fotos prontos?',
@@ -233,7 +233,7 @@ export const faq = [
   },
   {
     pergunta: 'Posso usar um domínio próprio, como .com.br?',
-    resposta: 'Sim. O site pode ser publicado no seu domínio — como o brutusbarbeariarp.com.br — ou em um endereço gratuito enquanto você ainda não tiver um.',
+    resposta: 'Sim. O site pode ser publicado no seu domínio (como o brutusbarbeariarp.com.br) ou em um endereço gratuito enquanto você ainda não tiver um.',
   },
   {
     pergunta: 'Como meus clientes vão entrar em contato?',
