@@ -1,28 +1,44 @@
 # Mantém https://nyx-tech.vercel.app apontando para o deploy de Production mais recente.
-# A Vercel não permite cadastrar esse endereço como domínio do projeto, então,
-# a cada deploy de Production concluído, esta Action refaz o alias.
+# A Vercel não deixa cadastrar esse endereço nas configurações do projeto (ele é um
+# alias antigo), então, a cada deploy do master concluído, esta Action refaz o alias.
 # Requer o secret VERCEL_TOKEN (Settings > Secrets and variables > Actions).
+#
+# Gatilho: o status de commit "Vercel" (o projeto não cria GitHub Deployments,
+# então deployment_status nunca dispara).
 name: Alias nyx-tech.vercel.app
 
 on:
-  deployment_status:
+  status:
+  workflow_dispatch:
+
+concurrency:
+  group: alias-nyx-tech
+  cancel-in-progress: true
 
 jobs:
   alias:
     if: >-
-      github.event.deployment_status.state == 'success' &&
-      github.event.deployment.environment == 'Production'
+      github.event_name == 'workflow_dispatch' || (
+        github.event.context == 'Vercel' &&
+        github.event.state == 'success' &&
+        contains(github.event.branches.*.name, 'master')
+      )
     runs-on: ubuntu-latest
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      ESCOPO: brenomarques19176-9282
     steps:
-      - name: Apontar nyx-tech.vercel.app para o novo deploy
-        env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-          DEPLOY_URL: ${{ github.event.deployment_status.environment_url || github.event.deployment_status.target_url }}
+      - name: Apontar nyx-tech.vercel.app para o último deploy de Production
         run: |
           if [ -z "$VERCEL_TOKEN" ]; then
-            echo "::warning::Secret VERCEL_TOKEN não configurado; alias não atualizado."
-            exit 0
+            echo "::error::Secret VERCEL_TOKEN não configurado; alias não atualizado."
+            exit 1
           fi
-          DEPLOY_URL="${DEPLOY_URL#https://}"
-          npx --yes vercel@latest alias set "$DEPLOY_URL" nyx-tech.vercel.app \
-            --token "$VERCEL_TOKEN" --scope brenomarques19176-9282
+          URL=$(npx --yes vercel@latest ls nyx-tech --prod --token "$VERCEL_TOKEN" --scope "$ESCOPO" 2>&1 \
+            | grep -oE 'https://nyx-tech-[a-z0-9]+-[a-z0-9-]+\.vercel\.app' | head -1)
+          if [ -z "$URL" ]; then
+            echo "::error::Não encontrei o deploy de Production do projeto nyx-tech."
+            exit 1
+          fi
+          echo "Último deploy de Production: $URL"
+          npx --yes vercel@latest alias set "$URL" nyx-tech.vercel.app --token "$VERCEL_TOKEN" --scope "$ESCOPO"
